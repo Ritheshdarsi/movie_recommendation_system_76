@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ recommendations|length }} Handpicked Movies - CineAI</title>
+    
+    <!-- External Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --netflix-red: #e50914;
+            --netflix-black: #141414;
+            --netflix-dark-grey: #2f2f2f;
+            --netflix-light-grey: #f3f3f3;
+            --primary-gradient: linear-gradient(45deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --warning-gradient: linear-gradient(45deg, #ffecd2 0%, #fcb69f 100%);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --shadow-xl: 0 35px 70px -15px rgba(0, 0, 0, 0.3);
+            --border-radius: 16px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: rgba(20, 20, 20, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: var(--transition);
+            z-index: 1030;
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .navbar-brand:hover {
+            text-decoration: none;
+            transform: scale(1.05);
+        }
+
+        .hero-section {
+            padding: 8rem 0 4rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .recommendations-container {
+            padding: 2rem 0 4rem;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .movie-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            animation: fadeInUp 0.6s ease-out;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .movie-poster::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, 
+                rgba(102, 126, 234, 0.8) 0%, 
+                rgba(118, 75, 162, 0.8) 50%, 
+                rgba(240, 147, 251, 0.8) 100%);
+            z-index: 1;
+        }
+
+        .movie-poster-icon {
+            font-size: 4rem;
+            color: white;
+            z-index: 2;
+            position: relative;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        .movie-info {
+            padding: 1.5rem;
+        }
+
+        .movie-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .meta-icon {
+            font-size: 0.8rem;
+            color: var(--netflix-red);
+        }
+
+        .movie-genres {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            min-height: 2.5rem;
+        }
+
+        .genre-tag {
+            background: rgba(229, 9, 20, 0.2);
+            color: #ff6b6b;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            transition: var(--transition);
+        }
+
+        .genre-tag:hover {
+            background: rgba(229, 9, 20, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .recommendation-score {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--netflix-red);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4);
+            z-index: 3;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .movie-overview {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .btn-primary {
+            background: var(--netflix-red);
+            border: none;
+            border-radius: 50px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #b8070f;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(229, 9, 20, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+
+        .stats-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--netflix-red);
+            display: block;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--netflix-red);
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+        }
+
+        .scroll-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .scroll-top-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.6);
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .navbar, .action-buttons, .scroll-top-btn {
+                display: none;
+            }
+            
+            .movie-card {
+                border: 1px solid #ddd;
+                break-inside: avoid;
+                margin-bottom: 1rem;
+            }
+            
+            .movie-poster {
+                height: 200px;
+                background: #f0f0f0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1.5rem;
+            }
+            
+            .action-buttons {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-primary,
+            .btn-secondary {
+                width: 90%;
+                max-width: 300px;
+                margin: 0.5rem 0;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .recommendation-score {
+                width: 50px;
+                height: 50px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .movie-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .hero-section {
+                padding: 6rem 0 3rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        /* Accessibility Improvements */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus States */
+        .movie-card:focus,
+        .btn-primary:focus,
+        .btn-secondary:focus {
+            outline: 2px solid var(--netflix-red);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('home') }}" aria-label="CineAI Home">
+                <i class="fas fa-film me-2" aria-hidden="true"></i>CineAI
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="hero-title">
+                {% if recommendations and recommendations|length > 0 %}
+                We found {{ recommendations|length }} handpicked movies tailored to your unique taste!
+                {% else %}
+                No movies found matching your preferences
+                {% endif %}
+            </h1>
+            <p class="hero-subtitle">
+                {% if recommendations and recommendations|length > 0 %}
+                Each recommendation is powered by our advanced AI algorithms
+                {% else %}
+                Try adjusting your filters and search again
+                {% endif %}
+            </p>
+        </div>
+    </section>
+
+    {% if recommendations and recommendations|length > 0 %}
+    <!-- Stats Section -->
+    <section class="container">
+        <div class="stats-section">
+            <h3 class="mb-0">Your Recommendation Summary</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">{{ recommendations|length }}</span>
+                    <div class="stat-label">Movies Found</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ recommendations|selectattr('genres')|list|length if recommendations else 0 }}</span>
+                    <div class="stat-label">Movies with Genres</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ recommendations|map(attribute='language')|unique|list|length if recommendations else 0 }}</span>
+                    <div class="stat-label">Languages</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ "%.1f"|format((recommendations|map(attribute='score')|sum / recommendations|length) if recommendations and recommendations|length > 0 else 0) }}</span>
+                    <div class="stat-label">Avg Score</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations -->
+    <section class="recommendations-container">
+        <div class="container">
+            <div class="movie-grid">
+                {% for movie in recommendations %}
+                <div class="movie-card" 
+                     style="animation-delay: {{ loop.index0 * 0.1 }}s"
+                     tabindex="0"
+                     role="article"
+                     aria-label="Movie: {{ movie.title }}">
+                    
+                    <div class="recommendation-score" aria-label="Recommendation score: {{ '%.1f'|format(movie.score) }}">
+                        {{ "%.1f"|format(movie.score) }}
+                    </div>
+                    
+                    <div class="movie-poster">
+                        <div class="movie-poster-icon">
+                            {% if movie.genres and 'Action' in movie.genres %}
+                                <i class="fas fa-fist-raised" aria-hidden="true"></i>
+                            {% elif movie.genres and 'Comedy' in movie.genres %}
+                                <i class="fas fa-laugh" aria-hidden="true"></i>
+                            {% elif movie.genres and 'Romance' in movie.genres %}
+                                <i class="fas fa-heart" aria-hidden="true"></i>
+                            {% elif movie.genres and 'Horror' in movie.genres %}
+                                <i class="fas fa-ghost" aria-hidden="true"></i>
+                            {% elif movie.genres and 'Sci-Fi' in movie.genres %}
+                                <i class="fas fa-rocket" aria-hidden="true"></i>
+                            {% else %}
+                                <i class="fas fa-film" aria-hidden="true"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="movie-info">
+                        <h3 class="movie-title">{{ movie.title }}</h3>
+                        
+                        <div class="movie-meta">
+                            {% if movie.year %}
+                            <div class="meta-item">
+                                <i class="fas fa-calendar meta-icon" aria-hidden="true"></i>
+                                <span>{{ movie.year }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if movie.language %}
+                            <div class="meta-item">
+                                <i class="fas fa-globe meta-icon" aria-hidden="true"></i>
+                                <span>{{ movie.language|title }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if movie.rating %}
+                            <div class="meta-item">
+                                <i class="fas fa-star meta-icon" aria-hidden="true"></i>
+                                <span>{{ movie.rating }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if movie.genres %}
+                        <div class="movie-genres">
+                            {% for genre in movie.genres %}
+                            <span class="genre-tag">{{ genre }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if movie.overview %}
+                        <p class="movie-overview">{{ movie.overview }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% else %}
+    <!-- Empty State -->
+    <section class="container">
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-search" aria-hidden="true"></i>
+            </div>
+            <h3>No Movies Found</h3>
+            <p>We couldn't find any movies matching your preferences. Try adjusting your filters and search again.</p>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{{ url_for('home') }}" class="btn-primary" aria-label="Discover more movies">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            Discover More Movies
+        </a>
+        <a href="javascript:window.print()" class="btn-secondary" aria-label="Save this list">
+            <i class="fas fa-download" aria-hidden="true"></i>
+            Save This List
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced stagger animation for movie cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.movie-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }, index * 100);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            cards.forEach((card) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'all 0.6s ease-out';
+                observer.observe(card);
+            });
+        });
+
+        // Enhanced scroll to top functionality
+        window.addEventListener('scroll', function() {
+            const scrollBtn = document.querySelector('.scroll-top-btn');
+            
+            if (window.scrollY > 300) {
+                if (!scrollBtn) {
+                    const newScrollBtn = document.createElement('button');
+                    newScrollBtn.className = 'scroll-top-btn';
+                    newScrollBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+                    newScrollBtn.setAttribute('aria-label', 'Scroll to top');
+                    
+                    newScrollBtn.addEventListener('click', () => {
+                        window.scrollTo({ 
+                            top: 0, 
+                            behavior: 'smooth' 
+                        });
+                    });
+                    
+                    document.body.appendChild(newScrollBtn);
+                    
+                    // Show button with animation
+                    setTimeout(() => {
+                        newScrollBtn.classList.add('visible');
+                    }, 100);
+                }
+            } else {
+                if (scrollBtn) {
+                    scrollBtn.classList.remove('visible');
+                    setTimeout(() => {
+                        scrollBtn.remove();
+                    }, 300);
+                }
+            }
+        });
+
+        // Keyboard navigation for movie cards
+        document.querySelectorAll('.movie-card').forEach(card => {
+            card.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        });
+
+        // Enhanced print functionality
+        window.addEventListener('beforeprint', function() {
+            document.title = `CineAI Recommendations - ${document.querySelectorAll('.movie-card').length} Movies`;
+        });
+    </script>
+</body>
+</html>
