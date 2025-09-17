@@ -163,11 +163,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [ ] Advanced filtering options
 - [ ] API for mobile apps
 
-## 📧 Contact
-
-Your Name - [your.email@example.com](mailto:your.email@example.com)
-
-Project Link: [https://github.com/your-username/movie-recommendation-system](https://github.com/your-username/movie-recommendation-system)
 
 ---
 
