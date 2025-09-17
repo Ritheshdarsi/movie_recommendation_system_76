@@ -121,7 +121,8 @@ The system includes 60+ movies from various Indian and international cinema:
 - Adjust genre patterns in `INDIAN_LANGUAGE_PATTERNS`
 - Update movie database in `create_indian_movies_dataset()`
 
-## 📸 Screenshots
+
+
 
 ### Home Page
 Modern, intuitive interface for selecting preferences
